@@ -12,3 +12,12 @@ gets an [`IPaginatedCriteria`](https://github.com/SorenZ/Alamut.Data/blob/master
 * ` async Task<IPaginated<T>> ToPaginatedAsync<T>(this IQueryable<T> query, paginatedCriteria)`  
 async gets an [`IPaginatedCriteria`](https://github.com/SorenZ/Alamut.Data/blob/master/src/Alamut.Data/Paging/IPaginatedCriteria.cs) and return paginated data in [`IPaginated<T>`](https://github.com/SorenZ/Alamut.Data/blob/master/src/Alamut.Data/Paging/IPaginated.cs)  
 
+### Sample:  
+```csharp
+IPaginated<Blog> actual = await _dbContext.Blogs.ToPaginatedAsync(new PaginatedCriteria(2, 10));
+
+foreach(var blogItem in actual.Data)
+    { Console.WriteLine(blogItem.Id); }
+```
+
+It's worth to take a look at test [scenarios](https://github.com/SorenZ/Alamut.Data/blob/master/test/Alamut.Data.Test/PagingTest.cs)
