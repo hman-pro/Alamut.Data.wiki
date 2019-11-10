@@ -133,9 +133,26 @@ public async Task<ActionResult<Result>> Delete(int id)
     var result = await _blogRepository.CommitAsync(CancellationToken.None);
     return result ? Ok(result) : StatusCode(result.StatusCode, result);
 }
-```   
+```
+   
+***
+  
+**Properties:**
+ 
+* `IQueryable<TEntity> Queryable { get; }`  
+provides a queryable source of elements.  
+the Queryable has not been tracked in sql repositories
+```csharp
+// arrange
+var repository = new Repository<Blog>(_dbContext);
+var expected = _dbContext.Blogs.AsQueryable();
 
+// act
+var actual = repository.Queryable;
 
+// assert
+Assert.Equal(expected, actual);
+```
 
 
 
