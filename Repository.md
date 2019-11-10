@@ -1,4 +1,4 @@
-### This class provide a lightweight generic repository pattern 
+### This class provides a lightweight generic repository pattern 
 * Support composite key (multiple Ids)  entities
 * Not restricted to a specific interface for Entity and Key
 
@@ -79,6 +79,70 @@ var blog = new Blog
 // act
 repository.Update(blog);
 ```   
+  
+* `Task UpdateFieldById<TField>(object id, Expression<Func<TEntity, TField>> memberExpression, TField value);`  
+updates an item (one field) by expression member selector filter by id
+```csharp
+await _blogRepository.UpdateFieldById(1 , blog => blog.Rating, 100);
+```   
+
+* `Task UpdateField<TField>(Expression<Func<TEntity, bool>> filterExpression, Expression<Func<TEntity, TField>> memberExpression, TField value);`  
+updates an item (one field) by expression member selector filter by provided filterExpression predicate
+```csharp
+await _blogRepository.UpdateField(blog => blog.Id == 1, blog => blog.Rating, 100);
+```   
+
+* `Task GenericUpdate(object id, Dictionary<string, object> fieldset)`  
+updates fieldset (filed, value) in the database filter by id
+```csharp
+var fieldset = new Dictionary<string, object>
+{
+    {"Rating", 100},
+    {"Url", "test"}
+};
+// act
+await _blogRepository.GenericUpdate(expected.Id, fieldset);
+```   
+
+* `Task DeleteById(params object[] id)`  
+deletes an Entity by id in the current Context
+```csharp
+await _blogRepository.DeleteById(id);
+```   
+
+* `void Delete(TEntity entity)`  
+deletes an Entity by changing the state of it
+```csharp
+_blogRepository.Delete(blog);
+```   
+
+* `void DeleteMany(Expression<Func<TEntity, bool>> predicate)`  
+deletes multiple Entities filter by predicate (in current Context)
+```csharp
+_blogRepository.DeleteMany(d => true);
+```   
+
+* `Task<Result> CommitAsync()`  
+commit changes to underlying database.  
+if commit changes the state of the database return success Result, otherwise return error Result  
+```csharp
+[HttpDelete("{id}")]
+public async Task<ActionResult<Result>> Delete(int id)
+{
+    await _blogRepository.DeleteById(id);
+    var result = await _blogRepository.CommitAsync(CancellationToken.None);
+    return result ? Ok(result) : StatusCode(result.StatusCode, result);
+}
+```   
+
+
+
+
+
+
+
+
+
 
 
 
